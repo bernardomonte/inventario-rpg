@@ -1,0 +1,14 @@
+1
+Lu;na
+2
+Poc;ao
+Consumivel
+250
+1
+2
+Pocao
+Con;sumivel
+250
+1
+6
+0
