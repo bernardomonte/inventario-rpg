@@ -1,6 +1,6 @@
 # Inventário de RPG
 
-Atividade da Unidade 2 de Linguagem de Programação I. Leia `ENUNCIADO.md`
+Atividades das Unidades 2 e 3 de Linguagem de Programação I. Leia `ENUNCIADO.md`
 antes de começar.
 
 Sistema de terminal para controlar itens, categorias e peso de um personagem fictício. A descrição completa está em `DESCRICAO.md`.
@@ -10,9 +10,9 @@ Sistema de terminal para controlar itens, categorias e peso de um personagem fic
 ```text
 .
 ├── AGENTS.md       regras que a IA lê antes de cada pedido
-├── DESCRICAO.md    descrição e regras do sistema
+├── DESCRICAO.md    a descrição do sistema
 ├── ENUNCIADO.md    a atividade
-├── PLANO.md        planejamento das classes e etapas
+├── PLANO.md        o plano feito com a IA
 ├── README.md       este arquivo
 ├── exemplos/       arquivos de entrada para testar
 ├── include/        um .hpp por classe
@@ -28,20 +28,21 @@ g++ -std=c++11 -Wall -Wextra src/*.cpp -Iinclude -o sistema
 
 No Windows, use `-o sistema.exe` e execute `.\sistema.exe` no PowerShell. Para testar com entrada redirecionada: `cmd /c "sistema.exe < exemplos\cenario1.txt"`. Em Linux/macOS: `./sistema < exemplos/cenario1.txt`. O cenário 1 deve terminar com Luna carregando 2000 g; `limites.txt` testa a capacidade máxima e retiradas inválidas.
 
-## Guia de avaliação — Unidade 2
+## Persistência e testes (Unidade 3)
 
-Esta versão (tag `unidade-2`) contém apenas o sistema em memória. Não é preciso criar arquivos de dados.
+`dados.txt` é criado ao sair e carregado ao iniciar. O registro `P;nome` contém o personagem e `I;nome;categoria;peso;quantidade` contém cada item. A ausência do arquivo inicia um inventário vazio. Nomes e categorias não podem conter ponto e vírgula. Se o arquivo não puder ser carregado, o menu informa o erro e não sobrescreve o arquivo naquela sessão.
 
-| Requisito | Onde conferir |
+Execute os testes em uma pasta de teste, sem dados reais. Antes de cada cenário independente, remova `dados.txt` (no PowerShell: `Remove-Item dados.txt -ErrorAction SilentlyContinue`; no Linux/macOS: `rm -f dados.txt`). Use o redirecionamento descrito acima, trocando o nome do cenário.
+
+| Cenário | Resultado esperado |
 | --- | --- |
-| Três classes | `Item`, `Inventario`, `Personagem` em `include/` e `src/` |
-| `map` | `Inventario::itens`, chave pelo nome do item |
-| `set` | `Inventario::categorias()` |
-| `sort` e `operator<` | `Inventario::listar()` e `Item::operator<` |
-| Interface separada | `src/Menu.cpp` e `src/main.cpp` |
-| Testes | `exemplos/`, com entradas de terminal |
-
-Além de `cenario1.txt` e `limites.txt`, rode `desempates.txt`: Alfa aparece antes de Zeta quando ambos pesam 200 g; os cadastros incompatíveis e valores extremos são recusados, e o inventário termina vazio.
+| `cenario1.txt` | Luna, 2000 g, itens empilhados e ordenados |
+| `limites.txt` | Recusa excesso de peso e retirada inválida; termina vazio |
+| `entradas_invalidas.txt` | Mensagens de erro; continua e termina com 500 g |
+| `sem_arquivo.txt` | Aventureiro, inventário e categorias vazios, 0 g |
+| `separador.txt` | Rejeita ponto e vírgula em nome/categoria; 0 g |
+| `persistencia_criar.txt` seguido de `persistencia_carregar.txt` | Sem apagar `dados.txt` entre eles: restaura Luna e 2000 g |
+| `arquivo_invalido.txt` | Copie esse cenário fictício para `dados.txt` e rode `sem_arquivo.txt`; informa número inválido e preserva o arquivo original |
 
 ## Onde uso a STL
 
@@ -62,3 +63,22 @@ Registro técnico do desenvolvimento, organizado com apoio do ChatGPT (GPT-6.2).
 - **Pedido que precisou de ajuste:** o primeiro pacote de entrega ainda mantinha instruções de preenchimento no README. Depois de identificar essa pendência, o pedido foi refinado para concluir a documentação e conferir a correspondência entre texto, código e testes.
 - **Sugestão não adotada:** a primeira estratégia de entrega previa várias etapas manuais de preenchimento e publicação. Foi solicitada uma orientação mais direta e automatizada, com as versões separadas por tags, sem abandonar os testes nem alterar artificialmente as datas dos commits.
 - **Ferramenta utilizada:** ChatGPT. Não há registro de utilização do OpenCode neste desenvolvimento.
+
+## Evolução
+
+Registro técnico elaborado com apoio da IA a partir do código, da revisão e dos resultados de teste.
+
+### Arquivo
+
+- **Objetivo do pedido:** salvar os dados ao sair e recuperá-los ao iniciar, com uma classe separada e arquivo de texto delimitado por ponto e vírgula.
+- **Conferência técnica:** `Repositorio::salvar()` usa `ofstream` para escrever `P;nome` e `I;nome;categoria;peso;quantidade`. `Repositorio::carregar()` usa `ifstream`, `getline` e `istringstream` para reconstruir o personagem. Quando o arquivo não existe, o inventário começa vazio; na presença de dados inválidos, o estado só é substituído depois de uma leitura válida. Os cenários de persistência verificam a recuperação de Luna com 2000 g.
+
+### Exceções
+
+- **Objetivo do pedido:** substituir falhas indicadas por `bool` por exceções e manter o menu disponível diante de entradas inválidas.
+- **Conferência técnica:** `Inventario::coletar()` rejeita valores inválidos e excesso de peso; `Inventario::retirar()` rejeita itens inexistentes e quantidades inválidas. A classe `Repositorio` lança `runtime_error` para falhas de arquivo. Os blocos `try`/`catch` de `Menu.cpp` recebem os erros e exibem mensagens; a entrada numérica é validada antes de modificar o inventário. Os testes de entradas inválidas verificam a continuidade do programa.
+
+### Revisão
+
+- **Problemas encontrados e corrigidos:** a revisão identificou que um nome com `;` poderia ser gravado e depois impedir a leitura. Também identificou que um peso como `250abc` era interpretado como 250. As correções rejeitam delimitadores nos campos de texto e exigem a leitura integral dos números. Os dois defeitos foram reproduzidos nos testes da IA antes das correções; os respectivos ajustes foram organizados em etapas separadas.
+- **Problema mantido:** o salvamento abre diretamente o arquivo de destino. Uma interrupção durante a escrita pode comprometer o conteúdo anterior. Não foi implementada substituição transacional por arquivo temporário, para manter o escopo e a portabilidade do trabalho. Essa limitação está documentada na revisão técnica.
