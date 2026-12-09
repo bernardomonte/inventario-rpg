@@ -2,24 +2,24 @@
 #include "Personagem.hpp"
 #include "Repositorio.hpp"
 #include <iostream>
-#include <sstream>
+#include <stdexcept>
+#include <cctype>
 
 using namespace std;
 
-static bool lerTexto(const string& pergunta, string& texto) {
+static string lerTexto(const string& pergunta) {
     cout << pergunta << "\n";
-    return static_cast<bool>(getline(cin, texto));
-}
-static bool lerNumero(const string& pergunta, int& numero) {
     string texto;
-    if (!lerTexto(pergunta, texto)) return false;
-    istringstream entrada(texto);
-    char sobra;
-    if (!(entrada >> numero) || (entrada >> sobra)) {
-        cout << "Erro: digite um numero inteiro valido.\n";
-        return false;
-    }
-    return true;
+    if (!getline(cin, texto)) throw runtime_error("Entrada encerrada.");
+    return texto;
+}
+static int lerNumero(const string& pergunta) {
+    string texto = lerTexto(pergunta);
+    size_t posicao;
+    int numero = stoi(texto, &posicao);
+    while (posicao < texto.size() && isspace(static_cast<unsigned char>(texto[posicao]))) ++posicao;
+    if (posicao != texto.size()) throw invalid_argument("Digite um numero inteiro valido.");
+    return numero;
 }
 static void mostrarMenu() {
     cout << "\n=== INVENTARIO RPG ===\n"
@@ -49,39 +49,58 @@ static void mostrarStatus(const Personagem& personagem) {
 void executarMenu() {
     Personagem personagem;
     Repositorio repositorio("dados.txt");
-    bool podeSalvar = repositorio.carregar(personagem);
-    if (!podeSalvar) cout << "Erro: arquivo de dados invalido ou inacessivel. Salvamento desativado.\n";
+    bool podeSalvar = true;
+    try {
+        repositorio.carregar(personagem);
+    } catch (const exception& e) {
+        cout << "Erro ao carregar: " << e.what() << ". Salvamento desativado para preservar o arquivo.\n";
+        podeSalvar = false;
+    }
     Inventario& inv = personagem.getInventario();
     while (cin) {
         mostrarMenu();
-        int opcao;
-        if (!lerNumero("Opcao:", opcao)) continue;
-        if (opcao == 0) break;
-        string nome, categoria;
-        int peso, quantidade;
-        switch (opcao) {
-        case 1:
-            if (!lerTexto("Nome do personagem:", nome)) break;
-            if (personagem.renomear(nome)) cout << "Nome alterado.\n";
-            else cout << "Erro: nome invalido.\n";
-            break;
-        case 2:
-            if (!lerTexto("Nome do item:", nome) || !lerTexto("Categoria:", categoria) ||
-                !lerNumero("Peso unitario (g):", peso) || !lerNumero("Quantidade:", quantidade)) break;
-            if (inv.coletar(nome, categoria, peso, quantidade)) cout << "Item coletado.\n";
-            else cout << "Erro: dados invalidos, item incompativel ou limite de peso.\n";
-            break;
-        case 3:
-            if (!lerTexto("Nome do item:", nome) || !lerNumero("Quantidade:", quantidade)) break;
-            if (inv.retirar(nome, quantidade)) cout << "Item retirado.\n";
-            else cout << "Erro: item inexistente ou quantidade invalida.\n";
-            break;
-        case 4: mostrarItens(inv); break;
-        case 5: mostrarCategorias(inv); break;
-        case 6: mostrarStatus(personagem); break;
-        default: cout << "Erro: opcao invalida.\n";
+        try {
+            int opcao = lerNumero("Opcao:");
+            if (opcao == 0) break;
+            string nome, categoria;
+            int peso, quantidade;
+            switch (opcao) {
+            case 1:
+                nome = lerTexto("Nome do personagem:");
+                personagem.renomear(nome);
+                cout << "Nome alterado.\n";
+                break;
+            case 2:
+                nome = lerTexto("Nome do item:");
+                categoria = lerTexto("Categoria:");
+                peso = lerNumero("Peso unitario (g):");
+                quantidade = lerNumero("Quantidade:");
+                inv.coletar(nome, categoria, peso, quantidade);
+                cout << "Item coletado.\n";
+                break;
+            case 3:
+                nome = lerTexto("Nome do item:");
+                quantidade = lerNumero("Quantidade:");
+                inv.retirar(nome, quantidade);
+                cout << "Item retirado.\n";
+                break;
+            case 4: mostrarItens(inv); break;
+            case 5: mostrarCategorias(inv); break;
+            case 6: mostrarStatus(personagem); break;
+            default: throw invalid_argument("Opcao invalida.");
+            }
+        } catch (const exception& e) {
+            if (!cin) break;
+            cout << "Erro: " << e.what() << "\n";
         }
     }
-    if (podeSalvar && !repositorio.salvar(personagem)) cout << "Erro ao salvar dados.\n";
+    if (podeSalvar) {
+        try {
+            repositorio.salvar(personagem);
+            cout << "Dados salvos.\n";
+        } catch (const exception& e) {
+            cout << "Erro ao salvar: " << e.what() << "\n";
+        }
+    }
     cout << "Ate logo!\n";
 }

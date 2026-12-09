@@ -1,32 +1,33 @@
 #include "Inventario.hpp"
 #include <algorithm>
+#include <stdexcept>
 int Inventario::getCapacidade() const { return 20000; }
 int Inventario::pesoTotal() const {
     int total = 0;
     for (const auto& par : itens) total += par.second.getPesoTotal();
     return total;
 }
-bool Inventario::coletar(const std::string& nome, const std::string& categoria, int peso, int quantidade) {
+void Inventario::coletar(const std::string& nome, const std::string& categoria, int peso, int quantidade) {
     if (nome.find_first_not_of(" \t\r") == std::string::npos ||
         categoria.find_first_not_of(" \t\r") == std::string::npos || peso <= 0 || quantidade <= 0)
-        return false;
+        throw std::invalid_argument("Nome, categoria, peso ou quantidade invalida.");
     // long long evita overflow ao multiplicar dois inteiros digitados.
-    if (static_cast<long long>(peso) * quantidade > getCapacidade() - pesoTotal()) return false;
+    if (static_cast<long long>(peso) * quantidade > getCapacidade() - pesoTotal()) throw std::invalid_argument("Limite de peso excedido.");
     auto it = itens.find(nome);
     if (it == itens.end()) {
         itens.insert(std::make_pair(nome, Item(nome, categoria, peso, quantidade)));
     } else {
-        if (it->second.getPeso() != peso || it->second.getCategoria() != categoria) return false;
+        if (it->second.getPeso() != peso || it->second.getCategoria() != categoria) throw std::invalid_argument("Item de mesmo nome com categoria ou peso diferente.");
         it->second.setQuantidade(it->second.getQuantidade() + quantidade);
     }
-    return true;
 }
-bool Inventario::retirar(const std::string& nome, int quantidade) {
+void Inventario::retirar(const std::string& nome, int quantidade) {
     auto it = itens.find(nome);
-    if (it == itens.end() || quantidade <= 0 || quantidade > it->second.getQuantidade()) return false;
+    if (it == itens.end()) throw std::invalid_argument("Item inexistente.");
+    if (quantidade <= 0 || quantidade > it->second.getQuantidade())
+        throw std::invalid_argument("Quantidade invalida.");
     if (quantidade == it->second.getQuantidade()) itens.erase(it);
     else it->second.setQuantidade(it->second.getQuantidade() - quantidade);
-    return true;
 }
 std::vector<Item> Inventario::listar() const {
     std::vector<Item> lista;

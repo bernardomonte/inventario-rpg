@@ -11,8 +11,8 @@ private:
 public:
     int getCapacidade() const;
     int pesoTotal() const;
-    bool coletar(const std::string& nome, const std::string& categoria, int peso, int quantidade);
-    bool retirar(const std::string& nome, int quantidade);
+    void coletar(const std::string& nome, const std::string& categoria, int peso, int quantidade);
+    void retirar(const std::string& nome, int quantidade);
     std::vector<Item> listar() const;
     std::set<std::string> categorias() const;
 };

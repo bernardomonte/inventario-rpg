@@ -8,7 +8,7 @@ private:
 public:
     Personagem();
     const std::string& getNome() const;
-    bool renomear(const std::string& nome);
+    void renomear(const std::string& nome);
     Inventario& getInventario();
     const Inventario& getInventario() const;
 };

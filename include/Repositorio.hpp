@@ -7,7 +7,7 @@ private:
     std::string caminho;
 public:
     Repositorio(const std::string& caminho);
-    bool salvar(const Personagem& personagem) const;
-    bool carregar(Personagem& personagem) const;
+    void salvar(const Personagem& personagem) const;
+    void carregar(Personagem& personagem) const;
 };
 #endif
