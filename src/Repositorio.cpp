@@ -38,7 +38,10 @@ void Repositorio::carregar(Personagem& personagem) const {
             !getline(campos, categoria, ';') || !getline(campos, peso, ';') || !getline(campos, quantidade)) throw runtime_error("Registro invalido.");
         int p, q;
         istringstream valorPeso(peso), valorQuantidade(quantidade);
-        if (!(valorPeso >> p) || !(valorQuantidade >> q)) throw runtime_error("Numero invalido no arquivo.");
+        char sobra;
+        if (!(valorPeso >> p) || (valorPeso >> sobra) ||
+            !(valorQuantidade >> q) || (valorQuantidade >> sobra))
+            throw runtime_error("Numero invalido no arquivo.");
         temporario.getInventario().coletar(nome, categoria, p, q);
     }
     if (entrada.bad()) throw runtime_error("Falha ao ler o arquivo.");
