@@ -3,6 +3,7 @@
 #include <climits>
 #include <stdexcept>
 #include <iostream>
+#include <string>
 
 static bool rejeitaItem(int peso, int quantidade) {
     try { Item item("Teste", "Teste", peso, quantidade); }
@@ -14,6 +15,31 @@ static bool rejeitaQuantidade(Item& item, int quantidade) {
     try { item.setQuantidade(quantidade); }
     catch (const std::invalid_argument&) { return true; }
     return false;
+}
+
+static std::string mensagemDeItem(int peso, int quantidade) {
+    try { Item item("Teste", "Teste", peso, quantidade); }
+    catch (const std::invalid_argument& e) { return e.what(); }
+    return "";
+}
+
+static std::string mensagemDeColeta(Inventario& inventario, const std::string& nome,
+                                    const std::string& categoria, int peso, int quantidade) {
+    try { inventario.coletar(nome, categoria, peso, quantidade); }
+    catch (const std::invalid_argument& e) { return e.what(); }
+    return "";
+}
+
+static std::string mensagemDeRetirada(Inventario& inventario, const std::string& nome, int quantidade) {
+    try { inventario.retirar(nome, quantidade); }
+    catch (const std::invalid_argument& e) { return e.what(); }
+    return "";
+}
+
+static std::string mensagemDeRenomear(Personagem& personagem, const std::string& nome) {
+    try { personagem.renomear(nome); }
+    catch (const std::invalid_argument& e) { return e.what(); }
+    return "";
 }
 
 int main() {
@@ -28,6 +54,11 @@ int main() {
     assert(rejeitaItem(1, -1));
     assert(rejeitaItem(INT_MAX, 2));
     assert(rejeitaItem(INT_MAX, INT_MAX));
+    assert(mensagemDeItem(0, 1) == "Peso deve ser maior que zero");
+    assert(mensagemDeItem(-1, 1) == "Peso deve ser maior que zero");
+    assert(mensagemDeItem(1, 0) == "Quantidade deve ser maior que zero");
+    assert(mensagemDeItem(1, -1) == "Quantidade deve ser maior que zero");
+    assert(mensagemDeItem(INT_MAX, 2) == "Peso total do item excede o limite de um inteiro");
 
     Item limitePeso("PesoMaximo", "Teste", INT_MAX, 1);
     assert(limitePeso.getPesoTotal() == INT_MAX);
@@ -76,5 +107,103 @@ int main() {
     inv.retirar("Zeta", 2);
     inv.retirar("Alfa", 1);
     assert(inv.listar().empty() && inv.categorias().empty());
+
+    // Textos vazios ou formados apenas por espacos em branco, incluindo \v e \f.
+    Inventario regras;
+    const char* textosVazios[] = {"", " ", "\t\r", "\v\f"};
+    for (int i = 0; i < 4; ++i) {
+        assert(mensagemDeColeta(regras, textosVazios[i], "Material", 10, 1) ==
+               "Nome nao pode ser vazio ou conter apenas espacos");
+        assert(mensagemDeColeta(regras, "Pedra", textosVazios[i], 10, 1) ==
+               "Categoria nao pode ser vazia ou conter apenas espacos");
+        assert(regras.listar().empty() && regras.pesoTotal() == 0);
+    }
+
+    // Caracteres que quebrariam a serializacao em arquivo.
+    assert(mensagemDeColeta(regras, "Po;cao", "Material", 10, 1) ==
+           "Nome nao pode conter ponto e virgula ou quebra de linha");
+    assert(mensagemDeColeta(regras, "Po\ncao", "Material", 10, 1) ==
+           "Nome nao pode conter ponto e virgula ou quebra de linha");
+    assert(mensagemDeColeta(regras, "Po\rcao", "Material", 10, 1) ==
+           "Nome nao pode conter ponto e virgula ou quebra de linha");
+    assert(mensagemDeColeta(regras, "Pedra", "Con;sumivel", 10, 1) ==
+           "Categoria nao pode conter ponto e virgula ou quebra de linha");
+    assert(mensagemDeColeta(regras, "Pedra", "Con\nsumivel", 10, 1) ==
+           "Categoria nao pode conter ponto e virgula ou quebra de linha");
+    assert(mensagemDeColeta(regras, "Pedra", "Con\rsumivel", 10, 1) ==
+           "Categoria nao pode conter ponto e virgula ou quebra de linha");
+    assert(regras.listar().empty() && regras.pesoTotal() == 0);
+
+    // Peso e quantidade sao validados separadamente.
+    assert(mensagemDeColeta(regras, "Pedra", "Material", 0, 1) ==
+           "Peso deve ser maior que zero");
+    assert(mensagemDeColeta(regras, "Pedra", "Material", -1, 1) ==
+           "Peso deve ser maior que zero");
+    assert(mensagemDeColeta(regras, "Pedra", "Material", 1, 0) ==
+           "Quantidade deve ser maior que zero");
+    assert(mensagemDeColeta(regras, "Pedra", "Material", 1, -1) ==
+           "Quantidade deve ser maior que zero");
+    assert(regras.listar().empty() && regras.pesoTotal() == 0);
+
+    regras.coletar("Pedra Grande", "Material", 10, 1);
+    assert(regras.listar().size() == 1 && regras.pesoTotal() == 10);
+
+    // Incompatibilidade de nome tem prioridade sobre o limite de peso.
+    Inventario conflito;
+    conflito.coletar("Pocao", "Consumivel", 250, 1);
+    assert(mensagemDeColeta(conflito, "Pocao", "Outro", 20000, 1) ==
+           "Item de mesmo nome com categoria ou peso diferente");
+    assert(mensagemDeColeta(conflito, "Pocao", "Consumivel", 20000, 1) ==
+           "Item de mesmo nome com categoria ou peso diferente");
+    assert(conflito.listar().size() == 1 && conflito.listar()[0].getQuantidade() == 1);
+    assert(conflito.pesoTotal() == 250);
+
+    // Limite exato, excesso e operacoes recusadas sem alteracao.
+    Inventario limite;
+    limite.coletar("Quase", "Material", 19999, 1);
+    limite.coletar("Um", "Material", 1, 1);
+    assert(limite.pesoTotal() == 20000);
+    assert(mensagemDeColeta(limite, "Extra", "Material", 1, 1) ==
+           "Limite de peso excedido");
+    assert(limite.listar().size() == 2 && limite.pesoTotal() == 20000);
+
+    // Empilhamento valido e retiradas recusadas.
+    Inventario pilha;
+    pilha.coletar("Pocao", "Consumivel", 250, 1);
+    pilha.coletar("Pocao", "Consumivel", 250, 2);
+    assert(pilha.listar().size() == 1);
+    assert(pilha.listar()[0].getQuantidade() == 3);
+    assert(pilha.pesoTotal() == 750);
+    assert(mensagemDeRetirada(pilha, "Inexistente", 1) == "Item inexistente");
+    assert(mensagemDeRetirada(pilha, "Pocao", 0) == "Quantidade deve ser maior que zero");
+    assert(mensagemDeRetirada(pilha, "Pocao", -1) == "Quantidade deve ser maior que zero");
+    assert(mensagemDeRetirada(pilha, "Pocao", 4) ==
+           "Quantidade maior que a disponivel no inventario");
+    assert(pilha.listar().size() == 1 && pilha.listar()[0].getQuantidade() == 3);
+    assert(pilha.pesoTotal() == 750);
+    pilha.retirar("Pocao", 3);
+    assert(pilha.listar().empty() && pilha.pesoTotal() == 0);
+
+    // Nome do personagem segue as mesmas regras e so muda quando aceito.
+    Personagem nomeavel;
+    assert(mensagemDeRenomear(nomeavel, "") ==
+           "Nome nao pode ser vazio ou conter apenas espacos");
+    assert(mensagemDeRenomear(nomeavel, " \t\r") ==
+           "Nome nao pode ser vazio ou conter apenas espacos");
+    assert(mensagemDeRenomear(nomeavel, "\v\f") ==
+           "Nome nao pode ser vazio ou conter apenas espacos");
+    assert(mensagemDeRenomear(nomeavel, "Lu;na") ==
+           "Nome nao pode conter ponto e virgula ou quebra de linha");
+    assert(mensagemDeRenomear(nomeavel, "Lu\nna") ==
+           "Nome nao pode conter ponto e virgula ou quebra de linha");
+    assert(mensagemDeRenomear(nomeavel, "Lu\rna") ==
+           "Nome nao pode conter ponto e virgula ou quebra de linha");
+    assert(nomeavel.getNome() == "Aventureiro");
+    nomeavel.renomear("Luna");
+    assert(nomeavel.getNome() == "Luna");
+    assert(mensagemDeRenomear(nomeavel, "") ==
+           "Nome nao pode ser vazio ou conter apenas espacos");
+    assert(nomeavel.getNome() == "Luna");
+
     std::cout << "OK: testes diretos do dominio\n";
 }

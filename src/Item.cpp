@@ -4,10 +4,12 @@
 
 namespace {
 void validarPesoEQuantidade(int peso, int quantidade) {
-    if (peso <= 0 || quantidade <= 0)
-        throw std::invalid_argument("Peso e quantidade devem ser maiores que zero.");
+    if (peso <= 0)
+        throw std::invalid_argument("Peso deve ser maior que zero");
+    if (quantidade <= 0)
+        throw std::invalid_argument("Quantidade deve ser maior que zero");
     if (static_cast<long long>(peso) * quantidade > std::numeric_limits<int>::max())
-        throw std::invalid_argument("Peso total do item excede o limite de um inteiro.");
+        throw std::invalid_argument("Peso total do item excede o limite de um inteiro");
 }
 }
 
