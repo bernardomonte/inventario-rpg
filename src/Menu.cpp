@@ -1,5 +1,6 @@
 #include "Menu.hpp"
 #include "Personagem.hpp"
+#include "Repositorio.hpp"
 #include <iostream>
 #include <sstream>
 
@@ -47,6 +48,9 @@ static void mostrarStatus(const Personagem& personagem) {
 }
 void executarMenu() {
     Personagem personagem;
+    Repositorio repositorio("dados.txt");
+    bool podeSalvar = repositorio.carregar(personagem);
+    if (!podeSalvar) cout << "Erro: arquivo de dados invalido ou inacessivel. Salvamento desativado.\n";
     Inventario& inv = personagem.getInventario();
     while (cin) {
         mostrarMenu();
@@ -78,5 +82,6 @@ void executarMenu() {
         default: cout << "Erro: opcao invalida.\n";
         }
     }
+    if (podeSalvar && !repositorio.salvar(personagem)) cout << "Erro ao salvar dados.\n";
     cout << "Ate logo!\n";
 }
