@@ -11,6 +11,12 @@ using namespace std;
 static void removerCR(string& linha) {
     if (!linha.empty() && linha.back() == '\r') linha.pop_back();
 }
+
+// Alguns editores gravam o BOM UTF-8 no inicio do arquivo.
+static void removerBOM(string& linha) {
+    static const string BOM = "\xEF\xBB\xBF";
+    if (linha.compare(0, BOM.size(), BOM) == 0) linha.erase(0, BOM.size());
+}
 Repositorio::Repositorio(const string& c) : caminho(c) {}
 
 void Repositorio::salvar(const Personagem& personagem) const {
@@ -37,11 +43,13 @@ void Repositorio::carregar(Personagem& personagem) const {
     string linha, tipo, nome, categoria, peso, quantidade;
     if (!getline(entrada, linha)) throw runtime_error("Arquivo vazio ou ilegivel");
     removerCR(linha);
+    removerBOM(linha);
     istringstream cabecalho(linha);
     if (!getline(cabecalho, tipo, ';') || tipo != "P" || !getline(cabecalho, nome)) throw runtime_error("Cabecalho invalido");
     temporario.renomear(nome);
     while (getline(entrada, linha)) {
         removerCR(linha);
+        if (linha.empty()) continue; // Linhas em branco entre registros sao ignoradas.
         istringstream campos(linha);
         if (!getline(campos, tipo, ';') || tipo != "I" || !getline(campos, nome, ';') ||
             !getline(campos, categoria, ';') || !getline(campos, peso, ';') || !getline(campos, quantidade)) throw runtime_error("Registro invalido");
@@ -55,5 +63,6 @@ void Repositorio::carregar(Personagem& personagem) const {
         temporario.getInventario().coletar(nome, categoria, p, q);
     }
     if (entrada.bad()) throw runtime_error("Falha ao ler o arquivo");
+    // O personagem so e substituido depois que todo o arquivo foi validado.
     personagem = temporario;
 }
