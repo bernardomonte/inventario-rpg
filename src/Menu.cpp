@@ -16,7 +16,12 @@ static string lerTexto(const string& pergunta) {
 static int lerNumero(const string& pergunta) {
     string texto = lerTexto(pergunta);
     size_t posicao;
-    int numero = stoi(texto, &posicao);
+    int numero;
+    try {
+        numero = stoi(texto, &posicao);
+    } catch (const exception&) {
+        throw invalid_argument("Digite um numero inteiro valido.");
+    }
     while (posicao < texto.size() && isspace(static_cast<unsigned char>(texto[posicao]))) ++posicao;
     if (posicao != texto.size()) throw invalid_argument("Digite um numero inteiro valido.");
     return numero;
