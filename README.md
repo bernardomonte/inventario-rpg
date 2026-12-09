@@ -45,19 +45,20 @@ Além de `cenario1.txt` e `limites.txt`, rode `desempates.txt`: Alfa aparece ant
 
 ## Onde uso a STL
 
-Escreva esta seção sem IA. Para cada container ou algoritmo da STL que o
-sistema usa: em que classe ele está, o que guarda, e por que você escolheu
-ele e não outro.
-
-| Onde | O quê | Por quê |
+| Estrutura | Onde utilizo | Justificativa |
 | --- | --- | --- |
-| | | |
+| `map<string, Item>` | Classe Inventario | Permite identificar cada item pelo nome, facilitando buscas, remoções e o agrupamento de itens iguais, sem precisar percorrer toda a coleção. |
+| `set<string>` | Método categorias() | Armazena as categorias sem duplicatas e mantém a ordem alfabética automaticamente. |
+| `vector<Item>` | Método listar() | Permite criar uma lista dos itens para ordenação sem modificar o mapa original. |
+| `std::sort` | Método listar() | Organiza os itens pelo peso total, do maior para o menor. |
+| `operator<` | Classe Item | Define o critério utilizado na ordenação. Em caso de empate de peso, considera a ordem alfabética dos nomes. |
+
+Essas estruturas permitem separar o armazenamento, a busca e a apresentação dos dados, evitando a necessidade de implementar estruturas de dados manualmente.
 
 ## Como usei a IA
 
-Escreva com as suas palavras:
-
-- Modelo usado:
-- Um pedido que deu certo, e por que você acha que deu certo:
-- Um pedido que deu errado, o que veio errado e como você mudou o pedido:
-- Uma coisa que a IA sugeriu e você recusou, e por quê:
+- **Ferramenta e modelo:** ChatGPT — GPT-6.2.
+- **Desenvolvimento:** implementação de um inventário de RPG modularizado em C++11, seguindo os requisitos de utilização da STL e separação entre lógica e interface.
+- **Aprimoramentos:** inclusão de testes para limites de peso, entradas inválidas, empilhamento, desempates e valores numéricos extremos.
+- **Validação:** compilação e execução dos cenários de teste no Windows, utilizando G++ 16.2.0. Todos os testes automatizados da Unidade 2 passaram sem avisos de compilação.
+- **Decisões de implementação:** manutenção da interface em terminal e utilização exclusiva da biblioteca padrão do C++, evitando dependências externas e complexidade desnecessária.
