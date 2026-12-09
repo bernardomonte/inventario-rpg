@@ -1,38 +1,39 @@
-# Descrição do sistema
+# Descrição do sistema do trabalho:
 
-Escreva este arquivo sem IA, antes de qualquer código. Apague as instruções
-em itálico quando preencher.
+## Conceito:
 
-## Nome e ideia
+Inventário de RPG: sistema de terminal para controlar os itens carregados por um personagem fictício. Permite acompanhar o peso da mochila e agrupar itens iguais.
 
-_Duas ou três frases: o que o sistema é e para quem serve._
+## O que o sistema contém:
 
-## O que o sistema guarda
+* Personagem: nome e inventário, com limite de 20 kg.
+* Item: nome, categoria, peso unitário em gramas e quantidade.
 
-_As coisas que o sistema cadastra (livros, times, itens...) e o que cada uma
-tem (nome, preço, quantidade...)._
+## O que dá para fazer:
 
-## O que dá para fazer
+* 1: alterar o nome do personagem.
+* 2: coletar item, informando nome, categoria, peso e quantidade.
+* 3: retirar (usar ou descartar) uma quantidade de um item.
+* 4: listar itens por peso total, do maior para o menor.
+* 5: listar categorias existentes.
+* 6: mostrar nome, peso ocupado e capacidade restante.
+* 0: sair.
 
-_Cada opção do menu ou cada comando, com o que ele pede e o que mostra._
+## Regras:
 
-## Regras
+Itens iguais podem ser empilhados. O peso total não pode passar de 20000 g. Peso unitário e quantidade são inteiros positivos. Não é permitido retirar mais unidades que as existentes.
 
-_O que é permitido e o que não é. Por exemplo: não pode haver dois livros com
-o mesmo título; nota vai de 0 a 10; a tabela ordena por pontos e, empatando,
-por saldo de gols._
+## Quando algo dá errado:
 
-## Quando algo dá errado
+A operação é recusada com uma mensagem. O menu continua disponível. Um inventário vazio mostra uma mensagem apropriada.
 
-_O que o sistema faz quando o item procurado não existe, quando o cadastro já
-existe, quando a lista está vazia, quando a entrada é inválida._
+## Classes que eu imagino:
 
-## Classes que eu imagino
+* Item: representa os dados de um item.
+* Inventario: controla os itens, o peso e as operações.
+* Personagem: guarda o nome e o inventário.
 
-_Uma linha para cada classe: o nome e a responsabilidade dela. Não precisa
-ser a versão final; o plano com a IA pode mudar isso._
+## Exemplo de uso:
 
-## Exemplo de uso
+Coletar duas poções de 250 g resulta em 500 g ocupados. Retirar uma deixa uma poção e 250 g ocupados.
 
-_Uma sequência curta de uso e o que aparece na tela, do jeito que você
-imagina._
