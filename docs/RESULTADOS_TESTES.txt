@@ -60,3 +60,61 @@ U2: compilacao sem avisos; cenario1, limites e desempates aprovados.
 U3: compilacao sem avisos; cenarios de terminal, persistencia, arquivos invalidos, duplicados, CRLF e testes diretos do dominio aprovados.
 TODOS OS TESTES U2 PASSARAM.
 TODOS OS TESTES U3 PASSARAM.
+
+================================================================
+Auditoria final - 08/12/2026
+Windows 10.0.26300, MSYS2 UCRT64, g++ 16.2.0
+Compilacao: -std=c++11 -Wall -Wextra -Werror
+Automatizador: testes/executar_testes.ps1
+Pasta de trabalho: temporaria, removida ao final; nenhum dados.txt no projeto.
+
+== Compilacao ==
+OK: compilou sistema
+OK: compilou teste_dominio
+OK: compilou teste_interface
+OK: compilou teste_persistencia
+== Testes diretos ==
+OK: testes diretos do dominio
+OK: testes da interface
+OK: testes de persistencia
+== Cenarios do menu ==
+OK: cenario1
+OK: desempates
+OK: limites
+OK: entradas_invalidas
+OK: sem_arquivo
+OK: separador
+== Persistencia, backup e recuperacao ==
+OK: backup e recuperacao
+OK: arquivo_invalido preservado
+OK: arquivo_duplicado preservado
+OK: arquivo_crlf
+== Sanitizadores ==
+Sanitizadores indisponiveis neste compilador (falha de compilacao ou link).
+RESULTADO: todos os testes passaram
+
+Cobertura acrescentada nesta auditoria:
+- dominio: copia, atribuicao, movimentacao, troca, origem movida zerada,
+  capacidade exata, 20000 itens, overflow de peso, operacoes recusadas.
+- interface: CRLF, textos vazios, numeros invalidos, numero fora do intervalo,
+  opcao inexistente, EOF sem opcao 0, alinhamento e avisos.
+- persistencia: BOM, CRLF, linhas vazias, registro invalido, duplicado, numero
+  malformado, backup, recuperacao, principal corrompido preservado, pasta
+  inexistente e, no Windows, falha de renomeacao com arquivo aberto.
+- cenarios: hashes confirmaram que arquivo_invalido e arquivo_duplicado
+  permaneceram byte a byte; o backup de arquivo_crlf preservou os bytes CRLF.
+
+Benchmark real (-O2, 20000 itens distintos de 1 g, 20000 chamadas a pesoTotal):
+Antes (commit 6406783): construcao 1,82667-1,90153 s; consultas 3,84118-3,94313 s;
+total 5,66785-5,84466 s.
+Depois: construcao 0,0118329-0,0151114 s; consultas 0,0000225-0,0000230 s;
+total 0,0118554-0,0151344 s.
+Reducao total observada: aproximadamente 375 a 493 vezes.
+
+Sanitizadores: o GCC 16.2.0 do MSYS2 UCRT64 nao linkou -lasan/-lubsan.
+O script detecta a indisponibilidade e nao declara execucao com sanitizadores.
+
+Limitacoes remanescentes: nao ha fsync/atomicidade total; o formato nao detecta
+truncamento em fronteira de linha; a recuperacao apos falha exata da ultima
+renomeacao nao tem teste automatizado que force esse ponto. Detalhes em
+docs/TECNICO.md.

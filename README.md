@@ -10,7 +10,7 @@ Sistema de terminal para controlar itens, categorias e peso de um personagem fic
 - **Unidade 2 — tag `unidade-2`:** sistema em memória, classes, STL, menu e exemplos iniciais.
 - **Unidade 3 — tag `unidade-3` e branch `main`:** evolução do mesmo sistema com persistência, exceções e revisão.
 
-No GitHub, selecione a tag correspondente no seletor de versões. O [roteiro de avaliação](docs/AVALIACAO.md) relaciona os requisitos aos arquivos e a [revisão técnica](docs/REVISAO.md) registra os defeitos e as correções. O [registro de testes](docs/RESULTADOS_TESTES.txt) contém os resultados da validação em Linux.
+No GitHub, selecione a tag correspondente no seletor de versões. O [roteiro de avaliação](docs/AVALIACAO.md) relaciona os requisitos aos arquivos, a [revisão técnica](docs/REVISAO.md) registra os defeitos e as correções e a [documentação técnica](docs/TECNICO.md) descreve arquitetura, exceções, complexidade, benchmark e auditoria. O [registro de testes](docs/RESULTADOS_TESTES.txt) contém os resultados das validações em Windows e Linux.
 
 ## Arquivos
 
@@ -21,9 +21,9 @@ No GitHub, selecione a tag correspondente no seletor de versões. O [roteiro de 
 ├── ENUNCIADO.md    a atividade
 ├── PLANO.md        o plano feito com a IA
 ├── README.md       este arquivo
-├── docs/           roteiro de avaliação e revisão
+├── docs/           avaliação, revisão, documentação técnica e resultados
 ├── exemplos/       arquivos de entrada para testar
-├── testes/         testes diretos das classes
+├── testes/         testes e automatizador PowerShell
 ├── include/        um .hpp por classe
 └── src/            um .cpp por classe, mais a interface
 ```
@@ -31,7 +31,7 @@ No GitHub, selecione a tag correspondente no seletor de versões. O [roteiro de 
 ## Compilar e executar
 
 ```bash
-g++ -std=c++11 -Wall -Wextra src/*.cpp -Iinclude -o sistema
+g++ -std=c++11 -Wall -Wextra -Werror src/*.cpp -Iinclude -o sistema
 ./sistema
 ```
 
@@ -39,9 +39,9 @@ No Windows, use `-o sistema.exe` e execute `.\sistema.exe` no PowerShell. Para t
 
 ## Persistência e testes (Unidade 3)
 
-`dados.txt` é criado ao sair e carregado ao iniciar. O registro `P;nome` contém o personagem e `I;nome;categoria;peso;quantidade` contém cada item. A ausência do arquivo inicia um inventário vazio. Nomes e categorias não podem conter ponto e vírgula. Se o arquivo não puder ser carregado, o menu informa o erro e não sobrescreve o arquivo naquela sessão.
+`dados.txt` é criado ao sair e carregado ao iniciar. O registro `P;nome` contém o personagem e `I;nome;categoria;peso;quantidade` contém cada item. A ausência do principal e do backup inicia um inventário vazio. Nomes e categorias não podem conter ponto e vírgula. Se o arquivo não puder ser carregado, o menu informa o erro e não sobrescreve o arquivo naquela sessão.
 
-A gravação usa três nomes: `dados.txt` (principal), `dados.txt.tmp` (temporário) e `dados.txt.bak` (backup da versão anterior). O programa grava o temporário, relê o conteúdo para validá-lo e só então troca os arquivos. Como `std::rename` não substitui um destino existente no Windows, o principal é movido para o backup antes de o temporário virar principal; em Linux/macOS a mesma sequência também funciona. Se a troca falhar, o backup é restaurado. Se o principal estiver ausente e o backup for válido, o carregamento recupera o backup e o renomeia de volta para `dados.txt`. Um principal corrompido não é trocado silenciosamente: o carregamento falha e o menu desabilita a gravação naquela sessão. Se a gravação falhar, os dados antigos continuam no principal; um `dados.txt.tmp` pode sobrar e é descartado na próxima gravação.
+A gravação usa três nomes: `dados.txt` (principal), `dados.txt.tmp` (temporário) e `dados.txt.bak` (backup da versão anterior). O programa grava o temporário, relê o conteúdo para validá-lo e só então troca os arquivos. Como `std::rename` não substitui um destino existente no Windows, o principal é movido para o backup antes de o temporário virar principal; em Linux/macOS a mesma sequência também funciona. Se a troca falhar, o backup é restaurado. Se o principal estiver ausente e o backup for válido, o carregamento recupera o backup e o renomeia de volta para `dados.txt`. Um principal corrompido não é trocado silenciosamente: o carregamento falha e o menu desabilita a gravação naquela sessão. Se a gravação falhar, os dados antigos continuam disponíveis no principal ou no backup; um `dados.txt.tmp` pode sobrar e é descartado na próxima gravação.
 
 Execute os testes em uma pasta de teste, sem dados reais. Antes de cada cenário independente, remova `dados.txt` (no PowerShell: `Remove-Item dados.txt -ErrorAction SilentlyContinue`; no Linux/macOS: `rm -f dados.txt`). Use o redirecionamento descrito acima, trocando o nome do cenário.
 
@@ -94,6 +94,8 @@ powershell -ExecutionPolicy Bypass -File testes\executar_testes.ps1
 O script compila o sistema e os três testes com `-std=c++11 -Wall -Wextra -Werror`, executa os testes e todos os cenários de `exemplos/` em uma pasta temporária, confere o backup e a recuperação e remove a pasta ao final. Ele também tenta compilar com sanitizadores; se o compilador não os tiver, informa e continua. Para usar outro compilador: `-Compilador "C:\msys64\ucrt64\bin\g++.exe"`.
 
 Limitações conhecidas: a troca de arquivos é uma sequência de operações do sistema de arquivos, não uma transação atômica com `fsync`; uma queda de energia em um momento desfavorável ainda pode exigir a recuperação pelo backup. O formato não tem contagem, tamanho ou checksum, então um arquivo truncado exatamente no fim de uma linha pode parecer válido, apenas com menos itens. Um truncamento no meio de um registro é detectado como registro inválido.
+
+Arquitetura, contrato das exceções, complexidades, benchmark e registro da auditoria estão em [`docs/TECNICO.md`](docs/TECNICO.md).
 
 ## Onde uso a STL
 

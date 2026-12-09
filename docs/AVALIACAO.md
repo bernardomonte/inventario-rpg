@@ -10,9 +10,11 @@ O projeto tem duas versões do mesmo repositório. Selecione a tag `unidade-2` p
 | 2 | Interface separada | `src/Menu.cpp` |
 | 2 | Exemplos | `cenario1.txt`, `limites.txt`, `desempates.txt` |
 | 3 | Persistência | `src/Repositorio.cpp`, `include/Repositorio.hpp` |
+| 3 | Salvamento seguro | `src/Repositorio.cpp` (temporário, backup e recuperação), `testes/persistencia.cpp` |
 | 3 | Exceções | `src/Inventario.cpp`, `src/Personagem.cpp`, `src/Repositorio.cpp`; tratamento em `src/Menu.cpp` |
 | 3 | Revisão e correções | `docs/REVISAO.md`, histórico e cenários adicionais |
-| 3 | Testes | `exemplos/`, `testes/dominio.cpp` |
+| 3 | Testes | `exemplos/`, `testes/dominio.cpp`, `testes/interface.cpp`, `testes/persistencia.cpp`, `testes/executar_testes.ps1` |
+| 3 | Documentação técnica | `docs/TECNICO.md` (arquitetura, exceções, complexidade, benchmark e auditoria) |
 
 ## Demonstração sugerida
 
@@ -21,5 +23,7 @@ O projeto tem duas versões do mesmo repositório. Selecione a tag `unidade-2` p
 3. Abrir a tag da Unidade 3 e rodar `persistencia_criar.txt` e `persistencia_carregar.txt` sem apagar o arquivo entre as execuções.
 4. Rodar `entradas_invalidas.txt` em uma pasta sem dados anteriores.
 5. Copiar `arquivo_duplicado.txt` para `dados.txt` e executar `sem_arquivo.txt`; o arquivo deve permanecer intacto.
+6. Rodar `persistencia_criar.txt` duas vezes (ou `persistencia_criar.txt` e depois `persistencia_carregar.txt`) para criar `dados.txt.bak`, apagar `dados.txt` e rodar `sem_arquivo.txt`; o backup deve ser recuperado.
+7. Executar `powershell -ExecutionPolicy Bypass -File testes\executar_testes.ps1` para repetir a suíte completa em uma pasta temporária.
 
 Os exemplos e os arquivos de dados são fictícios. O código do sistema não depende de bibliotecas externas. Os testes de domínio usam `assert` e exercitam as classes sem interface.

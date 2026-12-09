@@ -11,4 +11,4 @@
 2. Trocar retornos booleanos de erro por `invalid_argument` e erros de arquivo por `runtime_error`. Deixar `try/catch` somente no menu. Validar conversões numéricas e manter o menu após entradas ruins.
 3. Revisar sem editar, criar cenários de teste e corrigir, em commits distintos, pelo menos dois problemas reais identificados. Repetir a compilação e os testes.
 
-Comando de compilação em todas as etapas de código: `g++ -std=c++11 -Wall -Wextra src/*.cpp -Iinclude -o sistema`.
+Comando de compilação em todas as etapas de código: `g++ -std=c++11 -Wall -Wextra -Werror src/*.cpp -Iinclude -o sistema`.
