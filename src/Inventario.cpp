@@ -11,6 +11,9 @@ void Inventario::coletar(const std::string& nome, const std::string& categoria, 
     if (nome.find_first_not_of(" \t\r") == std::string::npos ||
         categoria.find_first_not_of(" \t\r") == std::string::npos || peso <= 0 || quantidade <= 0)
         throw std::invalid_argument("Nome, categoria, peso ou quantidade invalida.");
+    if (nome.find_first_of(";\r\n") != std::string::npos ||
+        categoria.find_first_of(";\r\n") != std::string::npos)
+        throw std::invalid_argument("Nome e categoria nao podem conter ponto e virgula ou quebra de linha.");
     // long long evita overflow ao multiplicar dois inteiros digitados.
     if (static_cast<long long>(peso) * quantidade > getCapacidade() - pesoTotal()) throw std::invalid_argument("Limite de peso excedido.");
     auto it = itens.find(nome);
