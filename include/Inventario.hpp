@@ -1,0 +1,19 @@
+#ifndef INVENTARIO_HPP
+#define INVENTARIO_HPP
+#include "Item.hpp"
+#include <map>
+#include <set>
+#include <vector>
+
+class Inventario {
+private:
+    std::map<std::string, Item> itens;
+public:
+    int getCapacidade() const;
+    int pesoTotal() const;
+    bool coletar(const std::string& nome, const std::string& categoria, int peso, int quantidade);
+    bool retirar(const std::string& nome, int quantidade);
+    std::vector<Item> listar() const;
+    std::set<std::string> categorias() const;
+};
+#endif
