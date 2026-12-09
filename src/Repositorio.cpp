@@ -6,6 +6,11 @@
 #include <set>
 
 using namespace std;
+
+// getline remove LF, mas em Linux um arquivo Windows pode deixar CR no final.
+static void removerCR(string& linha) {
+    if (!linha.empty() && linha.back() == '\r') linha.pop_back();
+}
 Repositorio::Repositorio(const string& c) : caminho(c) {}
 
 void Repositorio::salvar(const Personagem& personagem) const {
@@ -31,10 +36,12 @@ void Repositorio::carregar(Personagem& personagem) const {
     set<string> nomes; // Um registro por item no arquivo.
     string linha, tipo, nome, categoria, peso, quantidade;
     if (!getline(entrada, linha)) throw runtime_error("Arquivo vazio ou ilegivel.");
+    removerCR(linha);
     istringstream cabecalho(linha);
     if (!getline(cabecalho, tipo, ';') || tipo != "P" || !getline(cabecalho, nome)) throw runtime_error("Cabecalho invalido.");
     temporario.renomear(nome);
     while (getline(entrada, linha)) {
+        removerCR(linha);
         istringstream campos(linha);
         if (!getline(campos, tipo, ';') || tipo != "I" || !getline(campos, nome, ';') ||
             !getline(campos, categoria, ';') || !getline(campos, peso, ';') || !getline(campos, quantidade)) throw runtime_error("Registro invalido.");
