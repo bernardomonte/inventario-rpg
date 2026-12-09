@@ -41,6 +41,8 @@ No Windows, use `-o sistema.exe` e execute `.\sistema.exe` no PowerShell. Para t
 
 `dados.txt` é criado ao sair e carregado ao iniciar. O registro `P;nome` contém o personagem e `I;nome;categoria;peso;quantidade` contém cada item. A ausência do arquivo inicia um inventário vazio. Nomes e categorias não podem conter ponto e vírgula. Se o arquivo não puder ser carregado, o menu informa o erro e não sobrescreve o arquivo naquela sessão.
 
+A gravação usa três nomes: `dados.txt` (principal), `dados.txt.tmp` (temporário) e `dados.txt.bak` (backup da versão anterior). O programa grava o temporário, relê o conteúdo para validá-lo e só então troca os arquivos. Como `std::rename` não substitui um destino existente no Windows, o principal é movido para o backup antes de o temporário virar principal; em Linux/macOS a mesma sequência também funciona. Se a troca falhar, o backup é restaurado. Se o principal estiver ausente e o backup for válido, o carregamento recupera o backup e o renomeia de volta para `dados.txt`. Um principal corrompido não é trocado silenciosamente: o carregamento falha e o menu desabilita a gravação naquela sessão. Se a gravação falhar, os dados antigos continuam no principal; um `dados.txt.tmp` pode sobrar e é descartado na próxima gravação.
+
 Execute os testes em uma pasta de teste, sem dados reais. Antes de cada cenário independente, remova `dados.txt` (no PowerShell: `Remove-Item dados.txt -ErrorAction SilentlyContinue`; no Linux/macOS: `rm -f dados.txt`). Use o redirecionamento descrito acima, trocando o nome do cenário.
 
 | Cenário | Resultado esperado |
@@ -81,9 +83,9 @@ g++ -std=c++11 -Wall -Wextra -Werror -Iinclude testes/persistencia.cpp src/Item.
 ./teste_persistencia
 ```
 
-No Windows, use `-o teste_persistencia.exe` e `.\teste_persistencia.exe`. O teste usa `teste_persistencia_dados.txt` e o remove ao final. Ele verifica BOM, CRLF, linhas vazias, registros inválidos, duplicados, números malformados e preservação do personagem e do arquivo em caso de falha.
+No Windows, use `-o teste_persistencia.exe` e `.\teste_persistencia.exe`. O teste usa `teste_persistencia_dados.txt`, `teste_persistencia_dados.txt.tmp` e `teste_persistencia_dados.txt.bak`, e os remove ao final. Ele verifica BOM, CRLF, linhas vazias, registros inválidos, duplicados, números malformados, criação do backup, recuperação quando o principal está ausente, preservação de arquivo corrompido e falha de gravação com os dados antigos intactos. No Windows, também simula a falha de renomeação mantendo o principal aberto.
 
-Limitação conhecida: a gravação direta pode perder o conteúdo anterior se o processo for interrompido durante a escrita. O carregamento, por outro lado, valida um personagem temporário antes de substituir o estado em memória e preserva arquivos inválidos.
+Limitações conhecidas: a troca de arquivos é uma sequência de operações do sistema de arquivos, não uma transação atômica com `fsync`; uma queda de energia em um momento desfavorável ainda pode exigir a recuperação pelo backup. O formato não tem contagem, tamanho ou checksum, então um arquivo truncado exatamente no fim de uma linha pode parecer válido, apenas com menos itens. Um truncamento no meio de um registro é detectado como registro inválido.
 
 ## Onde uso a STL
 

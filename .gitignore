@@ -6,3 +6,11 @@ sistema.exe
 dados.txt
 teste_dominio
 teste_dominio.exe
+teste_interface
+teste_interface.exe
+teste_persistencia
+teste_persistencia.exe
+teste_interface_dados.txt
+teste_persistencia_dados.txt
+*.tmp
+*.bak
