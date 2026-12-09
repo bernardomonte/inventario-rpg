@@ -65,6 +65,15 @@ g++ -std=c++11 -Wall -Wextra -Werror -Iinclude testes/dominio.cpp src/Item.cpp s
 
 No Windows, use `-o teste_dominio.exe` e `.\teste_dominio.exe`. O teste usa `assert` e imprime `OK: testes diretos do dominio` se todas as verificações passarem. Execute os testes de arquivo em pasta isolada.
 
+### Teste da interface (menu)
+
+```bash
+g++ -std=c++11 -Wall -Wextra -Werror -Iinclude testes/interface.cpp src/Item.cpp src/Inventario.cpp src/Personagem.cpp src/Repositorio.cpp src/Menu.cpp -o teste_interface
+./teste_interface
+```
+
+No Windows, use `-o teste_interface.exe` e `.\teste_interface.exe`. O teste usa um arquivo temporário `teste_interface_dados.txt` e o remove ao final. Ele verifica entrada CRLF, textos vazios, opções e números inválidos, EOF, alinhamento da listagem e pontuação das mensagens.
+
 Limitação conhecida: a gravação direta pode perder o conteúdo anterior se o processo for interrompido durante a escrita. O carregamento, por outro lado, valida um personagem temporário antes de substituir o estado em memória e preserva arquivos inválidos.
 
 ## Onde uso a STL
