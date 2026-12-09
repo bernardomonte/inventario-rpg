@@ -1,0 +1,2 @@
+P;Luna
+I;Pocao;Consumivel;250;2
