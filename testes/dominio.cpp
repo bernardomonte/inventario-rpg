@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <iostream>
 #include <string>
+#include <utility>
 
 static bool rejeitaItem(int peso, int quantidade) {
     try { Item item("Teste", "Teste", peso, quantidade); }
@@ -47,6 +48,7 @@ int main() {
     Inventario& inv = p.getInventario();
     assert(p.getNome() == "Aventureiro");
     assert(inv.listar().empty());
+    assert(inv.getCapacidade() == 20000);
 
     assert(rejeitaItem(0, 1));
     assert(rejeitaItem(1, 0));
@@ -167,6 +169,24 @@ int main() {
            "Limite de peso excedido");
     assert(limite.listar().size() == 2 && limite.pesoTotal() == 20000);
 
+    // Produtos grandes sao recusados sem estourar int nem alterar o acumulado.
+    Inventario numeros;
+    assert(mensagemDeColeta(numeros, "Gigante", "Material", INT_MAX, 2) ==
+           "Limite de peso excedido");
+    assert(mensagemDeColeta(numeros, "Gigante", "Material", INT_MAX, INT_MAX) ==
+           "Limite de peso excedido");
+    assert(numeros.listar().empty() && numeros.pesoTotal() == 0);
+    numeros.coletar("Carga", "Material", 10000, 2);
+    assert(numeros.pesoTotal() == 20000);
+    assert(mensagemDeColeta(numeros, "Carga", "Material", 10000, 1) ==
+           "Limite de peso excedido");
+    assert(numeros.pesoTotal() == 20000);
+    assert(mensagemDeRetirada(numeros, "Carga", INT_MAX) ==
+           "Quantidade maior que a disponivel no inventario");
+    assert(numeros.pesoTotal() == 20000);
+    numeros.retirar("Carga", 2);
+    assert(numeros.pesoTotal() == 0);
+
     // Empilhamento valido e retiradas recusadas.
     Inventario pilha;
     pilha.coletar("Pocao", "Consumivel", 250, 1);
@@ -202,6 +222,42 @@ int main() {
     atribuido.coletar("Pedra", "Material", 100, 1);
     assert(atribuido.pesoTotal() == 900);
     assert(base.pesoTotal() == 800);
+
+    // Movimentacao: o acumulado acompanha e a origem fica vazia e zerada.
+    Inventario origemMovel;
+    origemMovel.coletar("Machado", "Arma", 700, 2);
+    origemMovel.coletar("Corda", "Utilidade", 50, 4);
+    assert(origemMovel.pesoTotal() == 1600);
+
+    Inventario movido(std::move(origemMovel));
+    assert(movido.pesoTotal() == 1600);
+    assert(movido.listar().size() == 2);
+    assert(origemMovel.pesoTotal() == 0);
+    assert(origemMovel.listar().empty());
+
+    Inventario destinoMovel;
+    destinoMovel.coletar("Antigo", "Material", 10, 1);
+    destinoMovel = std::move(movido);
+    assert(destinoMovel.pesoTotal() == 1600);
+    assert(destinoMovel.listar().size() == 2);
+    assert(movido.pesoTotal() == 0);
+    assert(movido.listar().empty());
+
+    // A troca tambem usa movimentacao e preserva os dois acumulados.
+    Inventario outroLado;
+    outroLado.coletar("Leve", "Material", 100, 1);
+    std::swap(destinoMovel, outroLado);
+    assert(destinoMovel.pesoTotal() == 100);
+    assert(outroLado.pesoTotal() == 1600);
+
+    // O personagem movido continua com nome e peso coerentes.
+    Personagem pessoaMovel;
+    pessoaMovel.renomear("Luna");
+    pessoaMovel.getInventario().coletar("Pocao", "Consumivel", 250, 2);
+    Personagem pessoaRecebida(std::move(pessoaMovel));
+    assert(pessoaRecebida.getNome() == "Luna");
+    assert(pessoaRecebida.getInventario().pesoTotal() == 500);
+    assert(pessoaMovel.getInventario().pesoTotal() == 0);
 
     assert(mensagemDeColeta(base, "Pedra", "Outro", 100, 1) ==
            "Item de mesmo nome com categoria ou peso diferente");

@@ -12,6 +12,10 @@ private:
     int pesoAcumulado;
 public:
     Inventario();
+    Inventario(const Inventario& outro);
+    Inventario& operator=(const Inventario& outro);
+    Inventario(Inventario&& outro);
+    Inventario& operator=(Inventario&& outro);
     int getCapacidade() const;
     int pesoTotal() const;
     void coletar(const std::string& nome, const std::string& categoria, int peso, int quantidade);

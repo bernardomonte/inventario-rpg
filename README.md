@@ -85,6 +85,14 @@ g++ -std=c++11 -Wall -Wextra -Werror -Iinclude testes/persistencia.cpp src/Item.
 
 No Windows, use `-o teste_persistencia.exe` e `.\teste_persistencia.exe`. O teste usa `teste_persistencia_dados.txt`, `teste_persistencia_dados.txt.tmp` e `teste_persistencia_dados.txt.bak`, e os remove ao final. Ele verifica BOM, CRLF, linhas vazias, registros inválidos, duplicados, números malformados, criação do backup, recuperação quando o principal está ausente, preservação de arquivo corrompido e falha de gravação com os dados antigos intactos. No Windows, também simula a falha de renomeação mantendo o principal aberto.
 
+### Automatizador de testes (Windows)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File testes\executar_testes.ps1
+```
+
+O script compila o sistema e os três testes com `-std=c++11 -Wall -Wextra -Werror`, executa os testes e todos os cenários de `exemplos/` em uma pasta temporária, confere o backup e a recuperação e remove a pasta ao final. Ele também tenta compilar com sanitizadores; se o compilador não os tiver, informa e continua. Para usar outro compilador: `-Compilador "C:\msys64\ucrt64\bin\g++.exe"`.
+
 Limitações conhecidas: a troca de arquivos é uma sequência de operações do sistema de arquivos, não uma transação atômica com `fsync`; uma queda de energia em um momento desfavorável ainda pode exigir a recuperação pelo backup. O formato não tem contagem, tamanho ou checksum, então um arquivo truncado exatamente no fim de uma linha pode parecer válido, apenas com menos itens. Um truncamento no meio de um registro é detectado como registro inválido.
 
 ## Onde uso a STL

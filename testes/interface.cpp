@@ -7,6 +7,14 @@
 #include <string>
 
 static const char* ARQUIVO = "teste_interface_dados.txt";
+static const std::string TEMPORARIO = std::string(ARQUIVO) + ".tmp";
+static const std::string BACKUP = std::string(ARQUIVO) + ".bak";
+
+static void limparArquivos() {
+    std::remove(ARQUIVO);
+    std::remove(TEMPORARIO.c_str());
+    std::remove(BACKUP.c_str());
+}
 
 static bool contem(const std::string& texto, const std::string& trecho) {
     return texto.find(trecho) != std::string::npos;
@@ -23,7 +31,7 @@ static int contar(const std::string& texto, const std::string& trecho) {
 }
 
 static std::string executar(const std::string& entrada, const std::string& arquivoInicial = "") {
-    std::remove(ARQUIVO);
+    limparArquivos();
     if (!arquivoInicial.empty()) {
         std::ofstream arquivo(ARQUIVO);
         arquivo << arquivoInicial;
@@ -40,7 +48,7 @@ static std::string executar(const std::string& entrada, const std::string& arqui
     std::cin.rdbuf(cinAntigo);
     std::cout.rdbuf(coutAntigo);
     std::cin.clear();
-    std::remove(ARQUIVO);
+    limparArquivos();
     return saidaStream.str();
 }
 

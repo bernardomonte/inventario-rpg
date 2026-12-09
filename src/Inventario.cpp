@@ -10,6 +10,35 @@ const int CAPACIDADE_MAXIMA = 20000;
 
 Inventario::Inventario() : pesoAcumulado(0) {}
 
+Inventario::Inventario(const Inventario& outro)
+    : itens(outro.itens), pesoAcumulado(outro.pesoAcumulado) {}
+
+Inventario& Inventario::operator=(const Inventario& outro) {
+    if (this != &outro) {
+        itens = outro.itens;
+        pesoAcumulado = outro.pesoAcumulado;
+    }
+    return *this;
+}
+
+// Depois da movimentacao, a origem fica vazia e com peso zero para manter
+// o acumulado coerente mesmo se alguem consultar o objeto movido.
+Inventario::Inventario(Inventario&& outro)
+    : itens(std::move(outro.itens)), pesoAcumulado(outro.pesoAcumulado) {
+    outro.itens.clear();
+    outro.pesoAcumulado = 0;
+}
+
+Inventario& Inventario::operator=(Inventario&& outro) {
+    if (this != &outro) {
+        itens = std::move(outro.itens);
+        pesoAcumulado = outro.pesoAcumulado;
+        outro.itens.clear();
+        outro.pesoAcumulado = 0;
+    }
+    return *this;
+}
+
 int Inventario::getCapacidade() const { return CAPACIDADE_MAXIMA; }
 int Inventario::pesoTotal() const { return pesoAcumulado; }
 void Inventario::coletar(const std::string& nome, const std::string& categoria, int peso, int quantidade) {
