@@ -1,7 +1,9 @@
 #include "Menu.hpp"
 #include "Personagem.hpp"
 #include "Repositorio.hpp"
+#include "Texto.hpp"
 #include <cctype>
+#include <exception>
 #include <iomanip>
 #include <iostream>
 #include <set>
@@ -13,6 +15,19 @@ using namespace std;
 
 namespace {
 const int LARGURA_TELA = 44;
+const int LARGURA_QTD = 5;
+const int LARGURA_UNITARIO = 8;
+const int LARGURA_TOTAL = 5;
+const int LARGURA_ROTULO = 11;
+const int LARGURA_PORCENTAGEM = 3;
+const int PORCENTAGEM_MAXIMA = 100;
+const int SEGMENTOS_BARRA = 20;
+
+const string COLUNA_NOME = "Nome";
+const string COLUNA_CATEGORIA = "Categoria";
+const string COLUNA_QTD = "Qtd";
+const string COLUNA_UNITARIO = "Unitario";
+const string COLUNA_TOTAL = "Total";
 
 void linha(char caractere) {
     cout << string(LARGURA_TELA, caractere) << "\n";
@@ -23,7 +38,7 @@ string lerTexto(const string& pergunta) {
     cout << pergunta << "\n";
     string texto;
     if (!getline(cin, texto)) throw runtime_error("Entrada encerrada");
-    if (!texto.empty() && texto[texto.size() - 1] == '\r') texto.erase(texto.size() - 1);
+    Texto::removerCR(texto);
     return texto;
 }
 
@@ -69,34 +84,31 @@ void mostrarItens(const Inventario& inventario) {
         return;
     }
 
-    // As colunas acompanham o maior texto para manter o alinhamento.
-    size_t larguraNome = 4;
-    size_t larguraCategoria = 9;
+    // As colunas de texto acompanham o maior valor para manter o alinhamento.
+    size_t larguraNome = COLUNA_NOME.size();
+    size_t larguraCategoria = COLUNA_CATEGORIA.size();
     for (const Item& item : itens) {
         if (item.getNome().size() > larguraNome) larguraNome = item.getNome().size();
         if (item.getCategoria().size() > larguraCategoria) larguraCategoria = item.getCategoria().size();
     }
-    const int larguraQtd = 5;
-    const int larguraUnitario = 8;
-    const int larguraTotal = 5;
 
-    cout << left << setw(static_cast<int>(larguraNome)) << "Nome" << " | "
-         << setw(static_cast<int>(larguraCategoria)) << "Categoria" << " | "
-         << right << setw(larguraQtd) << "Qtd" << " | "
-         << setw(larguraUnitario) << "Unitario" << " | "
-         << setw(larguraTotal) << "Total" << "\n";
+    cout << left << setw(static_cast<int>(larguraNome)) << COLUNA_NOME << " | "
+         << setw(static_cast<int>(larguraCategoria)) << COLUNA_CATEGORIA << " | "
+         << right << setw(LARGURA_QTD) << COLUNA_QTD << " | "
+         << setw(LARGURA_UNITARIO) << COLUNA_UNITARIO << " | "
+         << setw(LARGURA_TOTAL) << COLUNA_TOTAL << "\n";
     cout << string(larguraNome, '-') << "-+-"
          << string(larguraCategoria, '-') << "-+-"
-         << string(larguraQtd, '-') << "-+-"
-         << string(larguraUnitario, '-') << "-+-"
-         << string(larguraTotal, '-') << "\n";
+         << string(LARGURA_QTD, '-') << "-+-"
+         << string(LARGURA_UNITARIO, '-') << "-+-"
+         << string(LARGURA_TOTAL, '-') << "\n";
 
     for (const Item& item : itens) {
         cout << left << setw(static_cast<int>(larguraNome)) << item.getNome() << " | "
              << setw(static_cast<int>(larguraCategoria)) << item.getCategoria() << " | "
-             << right << setw(larguraQtd) << item.getQuantidade() << " | "
-             << setw(larguraUnitario) << item.getPeso() << " | "
-             << setw(larguraTotal) << item.getPesoTotal() << "\n";
+             << right << setw(LARGURA_QTD) << item.getQuantidade() << " | "
+             << setw(LARGURA_UNITARIO) << item.getPeso() << " | "
+             << setw(LARGURA_TOTAL) << item.getPesoTotal() << "\n";
     }
     cout << " (maior peso total primeiro)\n";
 }
@@ -119,20 +131,19 @@ void mostrarStatus(const Personagem& personagem) {
     const int capacidade = inv.getCapacidade();
     const int total = inv.pesoTotal();
     const int restante = capacidade - total;
-    const int porcentagem = total * 100 / capacidade;
-    const int segmentos = 20;
-    const int preenchidos = total * segmentos / capacidade;
+    const int porcentagem = total * PORCENTAGEM_MAXIMA / capacidade;
+    const int preenchidos = total * SEGMENTOS_BARRA / capacidade;
 
     cout << "\n";
     linha('-');
     cout << " STATUS DO PERSONAGEM\n";
     linha('-');
-    cout << left << setw(11) << "Personagem" << ": " << personagem.getNome() << "\n"
-         << setw(11) << "Peso" << ": " << total << " / " << capacidade << " g\n"
-         << setw(11) << "Restante" << ": " << restante << " g\n"
-         << setw(11) << "Ocupacao" << ": [";
-    for (int i = 0; i < segmentos; ++i) cout << (i < preenchidos ? '#' : '-');
-    cout << "] " << right << setw(3) << porcentagem << "%\n";
+    cout << left << setw(LARGURA_ROTULO) << "Personagem" << ": " << personagem.getNome() << "\n"
+         << setw(LARGURA_ROTULO) << "Peso" << ": " << total << " / " << capacidade << " g\n"
+         << setw(LARGURA_ROTULO) << "Restante" << ": " << restante << " g\n"
+         << setw(LARGURA_ROTULO) << "Ocupacao" << ": [";
+    for (int i = 0; i < SEGMENTOS_BARRA; ++i) cout << (i < preenchidos ? '#' : '-');
+    cout << "] " << right << setw(LARGURA_PORCENTAGEM) << porcentagem << "%\n";
 }
 }
 

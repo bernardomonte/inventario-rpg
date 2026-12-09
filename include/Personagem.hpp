@@ -1,6 +1,7 @@
 #ifndef PERSONAGEM_HPP
 #define PERSONAGEM_HPP
 #include "Inventario.hpp"
+#include <string>
 class Personagem {
 private:
     std::string nome;

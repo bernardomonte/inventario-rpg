@@ -27,7 +27,8 @@ void Item::setQuantidade(int q) {
     quantidade = q;
 }
 bool Item::operator<(const Item& outro) const {
-    if (getPesoTotal() != outro.getPesoTotal())
-        return getPesoTotal() > outro.getPesoTotal();
+    const int total = getPesoTotal();
+    const int totalOutro = outro.getPesoTotal();
+    if (total != totalOutro) return total > totalOutro;
     return nome < outro.nome;
 }

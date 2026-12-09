@@ -1,30 +1,20 @@
 #include "Inventario.hpp"
+#include "Texto.hpp"
 #include <algorithm>
-#include <cctype>
 #include <stdexcept>
+#include <utility>
 
 namespace {
-bool somenteEspacos(const std::string& texto) {
-    for (std::size_t i = 0; i < texto.size(); ++i) {
-        if (!std::isspace(static_cast<unsigned char>(texto[i]))) return false;
-    }
-    return true;
-}
-void validarTexto(const std::string& texto, const std::string& campo, const std::string& vazio) {
-    if (somenteEspacos(texto))
-        throw std::invalid_argument(campo + " nao pode ser " + vazio + " ou conter apenas espacos");
-    if (texto.find_first_of(";\r\n") != std::string::npos)
-        throw std::invalid_argument(campo + " nao pode conter ponto e virgula ou quebra de linha");
-}
+const int CAPACIDADE_MAXIMA = 20000;
 }
 
 Inventario::Inventario() : pesoAcumulado(0) {}
 
-int Inventario::getCapacidade() const { return 20000; }
+int Inventario::getCapacidade() const { return CAPACIDADE_MAXIMA; }
 int Inventario::pesoTotal() const { return pesoAcumulado; }
 void Inventario::coletar(const std::string& nome, const std::string& categoria, int peso, int quantidade) {
-    validarTexto(nome, "Nome", "vazio");
-    validarTexto(categoria, "Categoria", "vazia");
+    Texto::validarCampo(nome, "Nome", "vazio");
+    Texto::validarCampo(categoria, "Categoria", "vazia");
     if (peso <= 0) throw std::invalid_argument("Peso deve ser maior que zero");
     if (quantidade <= 0) throw std::invalid_argument("Quantidade deve ser maior que zero");
 
