@@ -5,6 +5,13 @@ antes de começar.
 
 Sistema de terminal para controlar itens, categorias e peso de um personagem fictício. A descrição completa está em `DESCRICAO.md`.
 
+## Versões para avaliação
+
+- **Unidade 2 — tag `unidade-2`:** sistema em memória, classes, STL, menu e exemplos iniciais.
+- **Unidade 3 — tag `unidade-3` e branch `main`:** evolução do mesmo sistema com persistência, exceções e revisão.
+
+No GitHub, selecione a tag correspondente no seletor de versões. O [roteiro de avaliação](docs/AVALIACAO.md) relaciona os requisitos aos arquivos e a [revisão técnica](docs/REVISAO.md) registra os defeitos e as correções. O [registro de testes](docs/RESULTADOS_TESTES.txt) contém os resultados da validação em Linux.
+
 ## Arquivos
 
 ```text
@@ -14,7 +21,9 @@ Sistema de terminal para controlar itens, categorias e peso de um personagem fic
 ├── ENUNCIADO.md    a atividade
 ├── PLANO.md        o plano feito com a IA
 ├── README.md       este arquivo
+├── docs/           roteiro de avaliação e revisão
 ├── exemplos/       arquivos de entrada para testar
+├── testes/         testes diretos das classes
 ├── include/        um .hpp por classe
 └── src/            um .cpp por classe, mais a interface
 ```
@@ -37,12 +46,26 @@ Execute os testes em uma pasta de teste, sem dados reais. Antes de cada cenário
 | Cenário | Resultado esperado |
 | --- | --- |
 | `cenario1.txt` | Luna, 2000 g, itens empilhados e ordenados |
+| `desempates.txt` | Ordenação em empate, incompatibilidade, overflow e categorias removidas |
 | `limites.txt` | Recusa excesso de peso e retirada inválida; termina vazio |
 | `entradas_invalidas.txt` | Mensagens de erro; continua e termina com 500 g |
 | `sem_arquivo.txt` | Aventureiro, inventário e categorias vazios, 0 g |
 | `separador.txt` | Rejeita ponto e vírgula em nome/categoria; 0 g |
 | `persistencia_criar.txt` seguido de `persistencia_carregar.txt` | Sem apagar `dados.txt` entre eles: restaura Luna e 2000 g |
 | `arquivo_invalido.txt` | Copie esse cenário fictício para `dados.txt` e rode `sem_arquivo.txt`; informa número inválido e preserva o arquivo original |
+| `arquivo_duplicado.txt` | Copie para `dados.txt`; rejeita duas linhas de mesmo item e preserva o arquivo |
+| `arquivo_crlf.txt` | Copie para `dados.txt`; carrega Luna com 500 g, mesmo em Linux |
+
+### Teste direto das classes (sem menu)
+
+```bash
+g++ -std=c++11 -Wall -Wextra -Werror -Iinclude testes/dominio.cpp src/Item.cpp src/Inventario.cpp src/Personagem.cpp -o teste_dominio
+./teste_dominio
+```
+
+No Windows, use `-o teste_dominio.exe` e `.\teste_dominio.exe`. O teste usa `assert` e imprime `OK: testes diretos do dominio` se todas as verificações passarem. Execute os testes de arquivo em pasta isolada.
+
+Limitação conhecida: a gravação direta pode perder o conteúdo anterior se o processo for interrompido durante a escrita. O carregamento, por outro lado, valida um personagem temporário antes de substituir o estado em memória e preserva arquivos inválidos.
 
 ## Onde uso a STL
 
@@ -82,3 +105,7 @@ Registro técnico elaborado com apoio da IA a partir do código, da revisão e d
 
 - **Problemas encontrados e corrigidos:** a revisão identificou que um nome com `;` poderia ser gravado e depois impedir a leitura. Também identificou que um peso como `250abc` era interpretado como 250. As correções rejeitam delimitadores nos campos de texto e exigem a leitura integral dos números. Os dois defeitos foram reproduzidos nos testes da IA antes das correções; os respectivos ajustes foram organizados em etapas separadas.
 - **Problema mantido:** o salvamento abre diretamente o arquivo de destino. Uma interrupção durante a escrita pode comprometer o conteúdo anterior. Não foi implementada substituição transacional por arquivo temporário, para manter o escopo e a portabilidade do trabalho. Essa limitação está documentada na revisão técnica.
+
+### Segunda revisão e validação final
+
+A segunda revisão acrescentou verificações para registros duplicados e finais de linha CRLF. O carregamento passou a rejeitar itens repetidos no arquivo e aceitar dados produzidos no Windows e no Linux. A interface recebeu uma barra de ocupação e avisos de salvamento desativado. Os cenários de regressão e o teste direto das classes passaram no Windows com G++ 16.2.0, além dos testes registrados em Linux. A documentação de avaliação indica onde encontrar cada requisito nas tags `unidade-2` e `unidade-3`.

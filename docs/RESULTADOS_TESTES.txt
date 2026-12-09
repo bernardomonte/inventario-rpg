@@ -1,0 +1,62 @@
+04-dominio: compilado com C++11, -Wall -Wextra -Werror, sem avisos.
+  status inicial: OK
+05-menu: compilado com C++11, -Wall -Wextra -Werror, sem avisos.
+  fluxo normal: OK
+  limites: OK
+  entrada invalida: OK
+07-arquivos: compilado com C++11, -Wall -Wextra -Werror, sem avisos.
+  cria arquivo e salva: OK
+  reabre: OK
+08-excecoes: compilado com C++11, -Wall -Wextra -Werror, sem avisos.
+  entrada e regra invalidas: OK
+Revisão: reproduzido defeito do separador ; no nome do item (salva, não recarrega).
+Revisão: reproduzida aceitação de peso 250abc em arquivo.
+  src/Inventario.cpp:11 (find_first_not_of)
+  src/Personagem.cpp:6 (find_first_not_of)
+  src/Repositorio.cpp:41 (valorPeso >> p)
+  src/Repositorio.cpp:11 (ofstream saida)
+10-correcao-separador: compilado com C++11, -Wall -Wextra -Werror, sem avisos.
+  separador rejeitado: OK
+11-correcao-numeros: compilado com C++11, -Wall -Wextra -Werror, sem avisos.
+  sem arquivo: OK
+  entradas invalidas: OK
+11-correcao-numeros persistencia: compilado com C++11, -Wall -Wextra -Werror, sem avisos.
+  salvar: OK
+  carregar: OK
+11-correcao-numeros: arquivo corrompido rejeitado e preservado, menu continua.
+Regressao final: cenario1.txt OK
+Regressao final: limites.txt OK
+Regressao final: entradas_invalidas.txt OK
+Regressao final: sem_arquivo.txt OK
+Regressao final: separador.txt OK
+12-correcao-mensagem: abc e inteiro acima do limite mostram mensagem clara. OK
+13-documentacao: todas as sobreposicoes reproduzem os arquivos finais. OK
+Regressao com assercoes: ordenacao, categorias, persistencia, limites, entradas invalidas, ausencia de arquivo, separador, arquivo corrompido preservado, overflow de multiplicacao e caminho de dados que e diretorio. OK
+Ambiente: g++ 14.2.0 em Linux; Windows nao executado neste ambiente.
+
+Segunda rodada de auditoria (Linux g++ 14.2.0):
+04-dominio: compilacao C++11 -Wall -Wextra -Werror OK
+05-menu: compilacao C++11 -Wall -Wextra -Werror OK
+Unidade 2: fluxo normal, limites, desempate, metadados incompatíveis, overflow, quantidade e categorias OK; sem persistencia.
+07-arquivos: compilacao C++11 -Wall -Wextra -Werror OK
+08-excecoes: compilacao C++11 -Wall -Wextra -Werror OK
+10-correcao-separador: compilacao C++11 -Wall -Wextra -Werror OK
+11-correcao-numeros: compilacao C++11 -Wall -Wextra -Werror OK
+12-correcao-mensagem: compilacao C++11 -Wall -Wextra -Werror OK
+14-regressao: compilacao C++11 -Wall -Wextra -Werror OK
+Reproduzidos: registros duplicados aceitos e CRLF rejeitado no Linux.
+15-correcao-duplicados: compilacao C++11 -Wall -Wextra -Werror OK
+Duplicado rejeitado; bytes originais preservados.
+16-correcao-crlf: compilacao C++11 -Wall -Wextra -Werror OK
+CRLF aceito no Linux.
+17-interface: compilacao C++11 -Wall -Wextra -Werror OK
+18-documentacao: compilacao C++11 -Wall -Wextra -Werror OK
+Unidade 3: todos os cenarios de terminal e teste direto do dominio aprovados.
+Copia final corresponde byte a byte as etapas; nenhum historico Git criado.
+PowerShell/Windows nao executado neste ambiente.
+
+Validacao local em Windows, G++ 16.2.0 (MSYS2):
+U2: compilacao sem avisos; cenario1, limites e desempates aprovados.
+U3: compilacao sem avisos; cenarios de terminal, persistencia, arquivos invalidos, duplicados, CRLF e testes diretos do dominio aprovados.
+TODOS OS TESTES U2 PASSARAM.
+TODOS OS TESTES U3 PASSARAM.
