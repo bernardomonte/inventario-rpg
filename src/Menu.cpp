@@ -27,13 +27,19 @@ static int lerNumero(const string& pergunta) {
     return numero;
 }
 static void mostrarMenu() {
-    cout << "\n=== INVENTARIO RPG ===\n"
+    cout << "\n========================================\n"
+         << "=== INVENTARIO RPG ===\n"
+         << "========================================\n"
          << "1 - Renomear personagem\n2 - Coletar item\n3 - Retirar item\n"
          << "4 - Listar itens\n5 - Listar categorias\n6 - Status\n0 - Sair\n";
 }
 static void mostrarItens(const Inventario& inventario) {
     vector<Item> itens = inventario.listar();
-    if (itens.empty()) cout << "Inventario vazio.\n";
+    if (itens.empty()) {
+        cout << "Inventario vazio.\n";
+        return;
+    }
+    cout << "Itens distintos: " << itens.size() << " | Maior peso total primeiro\n";
     for (const Item& item : itens) {
         cout << item.getNome() << " | " << item.getCategoria() << " | qtd: "
              << item.getQuantidade() << " | unitario: " << item.getPeso()
@@ -50,6 +56,11 @@ static void mostrarStatus(const Personagem& personagem) {
     cout << "Personagem: " << personagem.getNome() << "\n"
          << "Peso: " << inv.pesoTotal() << " / " << inv.getCapacidade() << " g\n"
          << "Restante: " << inv.getCapacidade() - inv.pesoTotal() << " g\n";
+    // Vinte partes representam a ocupacao da mochila, sem depender do terminal.
+    int preenchidos = inv.pesoTotal() * 20 / inv.getCapacidade();
+    cout << "Ocupacao: [";
+    for (int i = 0; i < 20; ++i) cout << (i < preenchidos ? '#' : '-');
+    cout << "] " << inv.pesoTotal() * 100 / inv.getCapacidade() << "%\n";
 }
 void executarMenu() {
     Personagem personagem;
@@ -63,6 +74,7 @@ void executarMenu() {
     }
     Inventario& inv = personagem.getInventario();
     while (cin) {
+        if (!podeSalvar) cout << "ATENCAO: alteracoes desta sessao nao serao salvas.\n";
         mostrarMenu();
         try {
             int opcao = lerNumero("Opcao:");
