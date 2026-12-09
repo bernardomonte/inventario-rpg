@@ -184,6 +184,47 @@ int main() {
     pilha.retirar("Pocao", 3);
     assert(pilha.listar().empty() && pilha.pesoTotal() == 0);
 
+    // Peso acumulado acompanha copia, atribuicao e operacoes recusadas.
+    Inventario base;
+    base.coletar("Pedra", "Material", 100, 3);
+    base.coletar("Pocao", "Consumivel", 250, 2);
+    assert(base.pesoTotal() == 800);
+
+    Inventario copia(base);
+    assert(copia.pesoTotal() == 800);
+    copia.retirar("Pedra", 1);
+    assert(copia.pesoTotal() == 700);
+    assert(base.pesoTotal() == 800);
+
+    Inventario atribuido;
+    atribuido = base;
+    assert(atribuido.pesoTotal() == 800);
+    atribuido.coletar("Pedra", "Material", 100, 1);
+    assert(atribuido.pesoTotal() == 900);
+    assert(base.pesoTotal() == 800);
+
+    assert(mensagemDeColeta(base, "Pedra", "Outro", 100, 1) ==
+           "Item de mesmo nome com categoria ou peso diferente");
+    assert(base.pesoTotal() == 800);
+    assert(mensagemDeRetirada(base, "Pedra", 4) ==
+           "Quantidade maior que a disponivel no inventario");
+    assert(base.pesoTotal() == 800);
+
+    // 20000 itens distintos preenchem exatamente a capacidade.
+    Inventario cheio;
+    for (int i = 0; i < 20000; ++i) {
+        const std::string nome = "Item" + std::to_string(i);
+        cheio.coletar(nome, "Material", 1, 1);
+    }
+    assert(cheio.pesoTotal() == 20000);
+    assert(cheio.listar().size() == 20000);
+    assert(mensagemDeColeta(cheio, "Extra", "Material", 1, 1) ==
+           "Limite de peso excedido");
+    assert(cheio.pesoTotal() == 20000);
+    cheio.retirar("Item0", 1);
+    assert(cheio.pesoTotal() == 19999);
+    assert(cheio.listar().size() == 19999);
+
     // Nome do personagem segue as mesmas regras e so muda quando aceito.
     Personagem nomeavel;
     assert(mensagemDeRenomear(nomeavel, "") ==

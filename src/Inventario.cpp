@@ -18,12 +18,10 @@ void validarTexto(const std::string& texto, const std::string& campo, const std:
 }
 }
 
+Inventario::Inventario() : pesoAcumulado(0) {}
+
 int Inventario::getCapacidade() const { return 20000; }
-int Inventario::pesoTotal() const {
-    int total = 0;
-    for (const auto& par : itens) total += par.second.getPesoTotal();
-    return total;
-}
+int Inventario::pesoTotal() const { return pesoAcumulado; }
 void Inventario::coletar(const std::string& nome, const std::string& categoria, int peso, int quantidade) {
     validarTexto(nome, "Nome", "vazio");
     validarTexto(categoria, "Categoria", "vazia");
@@ -35,7 +33,8 @@ void Inventario::coletar(const std::string& nome, const std::string& categoria, 
         throw std::invalid_argument("Item de mesmo nome com categoria ou peso diferente");
 
     // long long evita overflow ao multiplicar dois inteiros digitados.
-    if (static_cast<long long>(peso) * quantidade > getCapacidade() - pesoTotal())
+    const long long adicionado = static_cast<long long>(peso) * quantidade;
+    if (adicionado > getCapacidade() - pesoAcumulado)
         throw std::invalid_argument("Limite de peso excedido");
 
     if (it == itens.end()) {
@@ -43,6 +42,8 @@ void Inventario::coletar(const std::string& nome, const std::string& categoria, 
     } else {
         it->second.setQuantidade(it->second.getQuantidade() + quantidade);
     }
+    // So atualiza o acumulado depois que a alteracao no mapa deu certo.
+    pesoAcumulado += static_cast<int>(adicionado);
 }
 void Inventario::retirar(const std::string& nome, int quantidade) {
     auto it = itens.find(nome);
@@ -50,8 +51,10 @@ void Inventario::retirar(const std::string& nome, int quantidade) {
     if (quantidade <= 0) throw std::invalid_argument("Quantidade deve ser maior que zero");
     if (quantidade > it->second.getQuantidade())
         throw std::invalid_argument("Quantidade maior que a disponivel no inventario");
+    const int removido = it->second.getPeso() * quantidade;
     if (quantidade == it->second.getQuantidade()) itens.erase(it);
     else it->second.setQuantidade(it->second.getQuantidade() - quantidade);
+    pesoAcumulado -= removido;
 }
 std::vector<Item> Inventario::listar() const {
     std::vector<Item> lista;

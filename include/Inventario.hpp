@@ -8,7 +8,9 @@
 class Inventario {
 private:
     std::map<std::string, Item> itens;
+    int pesoAcumulado;
 public:
+    Inventario();
     int getCapacidade() const;
     int pesoTotal() const;
     void coletar(const std::string& nome, const std::string& categoria, int peso, int quantidade);
