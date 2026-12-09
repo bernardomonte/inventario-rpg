@@ -3,6 +3,7 @@
 #include <sstream>
 #include <cerrno>
 #include <stdexcept>
+#include <set>
 
 using namespace std;
 Repositorio::Repositorio(const string& c) : caminho(c) {}
@@ -27,6 +28,7 @@ void Repositorio::carregar(Personagem& personagem) const {
         throw runtime_error("Nao foi possivel abrir o arquivo de dados.");
     }
     Personagem temporario;
+    set<string> nomes; // Um registro por item no arquivo.
     string linha, tipo, nome, categoria, peso, quantidade;
     if (!getline(entrada, linha)) throw runtime_error("Arquivo vazio ou ilegivel.");
     istringstream cabecalho(linha);
@@ -36,6 +38,7 @@ void Repositorio::carregar(Personagem& personagem) const {
         istringstream campos(linha);
         if (!getline(campos, tipo, ';') || tipo != "I" || !getline(campos, nome, ';') ||
             !getline(campos, categoria, ';') || !getline(campos, peso, ';') || !getline(campos, quantidade)) throw runtime_error("Registro invalido.");
+        if (!nomes.insert(nome).second) throw runtime_error("Item duplicado no arquivo.");
         int p, q;
         istringstream valorPeso(peso), valorQuantidade(quantidade);
         char sobra;
