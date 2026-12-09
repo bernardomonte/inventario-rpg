@@ -3,3 +3,7 @@ sistema.exe
 *.o
 *.db
 .DS_Store
+teste_dominio
+teste_dominio.exe
+teste_interface
+teste_interface.exe
